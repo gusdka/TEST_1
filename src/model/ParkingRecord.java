@@ -44,5 +44,10 @@ public class ParkingRecord {
         return outTime == null;
     }
 
-    // TODO(백엔드): 출차 처리 메서드
+    // 출차 처리: 나간 시각과 요금을 기록한다
+    public void checkOut(LocalDateTime outTime, int fee)
+    {
+       this.outTime = outTime;
+       this.fee= fee;
+    }
 }

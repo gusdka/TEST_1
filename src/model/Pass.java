@@ -24,5 +24,26 @@ public class Pass {
         return end;
     }
 
-    // TODO(백엔드): isValidOn(LocalData), extend(int months)
+
+    public boolean isValidOn(LocalDate date)
+    {
+        if(date.isBefore(start))
+        {
+            return false;
+        }
+        if(date.isAfter(end))
+        {
+            return false;
+        }
+        return true;
+
+    }
+
+    public void extend(int months)
+    {
+        this.end = end.plusMonths(months);
+
+    }
+
+
 }
