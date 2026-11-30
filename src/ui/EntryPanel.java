@@ -139,11 +139,9 @@ public class EntryPanel extends JPanel {
                     r.plate(), r.minutes(), r.finalFee()));
             exitPlateField.setText("");
 
-            // 임시 영수증 (12/01-04에 ReceiptDialog로 교체)
-            JOptionPane.showMessageDialog(this,
-                    String.format("차량번호: %s%n자리: %s%n주차 시간: %d분%n최종 요금: %,d원",
-                            r.plate(), r.spotCode(), r.minutes(), r.finalFee()),
-                    "영수증", JOptionPane.INFORMATION_MESSAGE);
+            // 영수증 창 띄우기 (owner = 이 패널이 들어 있는 메인 창)
+            new ReceiptDialog(SwingUtilities.getWindowAncestor(this), r).setVisible(true);
+
         } catch(ParkingException e){
             showError(e.getMessage());
         }
