@@ -17,10 +17,17 @@ public class MainFrame extends JFrame {
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("입출차", new EntryPanel(service));
-        tabs.addTab("현황 맵", new JPanel());
+
+        MapPanel mapPanel = new MapPanel(service);
+        tabs.addTab("현황 맵", mapPanel);
+
         tabs.addTab("정기권", new JPanel());
         tabs.addTab("기록 조회", new JPanel());
         tabs.addTab("통계", new JPanel());
+
+        tabs.addChangeListener(e -> {
+            if(tabs.getSelectedComponent() == mapPanel) mapPanel.refresh();
+        });
 
         add(tabs);
     }
