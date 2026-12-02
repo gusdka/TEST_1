@@ -1,4 +1,5 @@
 package model;
+import java.util.List;
 
 public class Car extends Vehicle
 {
@@ -12,6 +13,18 @@ public class Car extends Vehicle
     public Car(int numberOfPeople)
     {
         occupied = numberOfPeople;
+    }
+
+    @Override
+    public VehicleType getType()
+    {
+        return VehicleType.CAR;
+    }
+
+    @Override
+    public List<SpotType> getPreferredSpotTypes()
+    {
+        return List.of(SpotType.GENERAL);
     }
 
     public void putPeople(int numberOfPeople)

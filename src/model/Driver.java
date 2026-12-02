@@ -2,12 +2,21 @@ package model;
 
 public class Driver
 {
-    private String name;
+    private String driverName;
+    private String phone; // 연락처
+    private boolean member; // 회원 여부 (회원이면 10% 할인)
     private Vehicle vehicle;
 
     public Driver(String driverName)
     {
-        name = driverName;
+        this.driverName = driverName;
+    }
+
+    public Driver(String driverName,String phone, boolean member)
+    {
+        this.driverName = driverName;
+        this.phone = phone;
+        this.member = member;
     }
 
     public void purchase(Vehicle v)
@@ -22,13 +31,25 @@ public class Driver
 
     public String getName()
     {
-        return name;
+        return driverName;
     }
 
     public Vehicle getVehicle()
     {
         return vehicle;
     }
+
+    public String getPhone()
+    {
+        return phone;
+    }
+
+    public boolean isMember()
+    {
+        return member;
+    }
+
+
 
     public static void main(String[] args)
     {

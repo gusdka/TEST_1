@@ -1,4 +1,5 @@
 package model;
+import java.util.List;
 
 public class Truck extends Car implements DieselEngineMountable
 {
@@ -13,6 +14,37 @@ public class Truck extends Car implements DieselEngineMountable
     {
         load = l;
     }
+
+    @Override
+    public VehicleType getType()
+    {
+        return VehicleType.TRUCK;
+    }
+
+    @Override
+    public List<SpotType> getPreferredSpotTypes()
+    {
+        return List.of(SpotType.LARGE);
+    }
+
+    // 적재량 1,000kg 이하 20%, 5000kg 이하 50%, 그 초과 100%
+    @Override
+    public int getSurchargePercent()
+    {
+        if (load <= 1000)
+        {
+            return 20;
+        }
+        if (load <= 5000)
+        {
+            return 50;
+
+        }
+        return 100;
+    }
+
+
+
 
     public void takeLoad(int cargoWeight)
     {
