@@ -28,12 +28,14 @@ public class MainFrame extends JFrame {
         RecordPanel recordPanel = new RecordPanel(service);
         tabs.addTab("기록 조회", recordPanel);
 
-        tabs.addTab("통계", new JPanel());
+        StatsPanel statsPanel = new StatsPanel(service);
+        tabs.addTab("통계", statsPanel);
 
         tabs.addChangeListener(e -> {
             if(tabs.getSelectedComponent() == mapPanel) mapPanel.refresh();
             if(tabs.getSelectedComponent() == passPanel) passPanel.refresh();
             if(tabs.getSelectedComponent() == recordPanel) recordPanel.refresh();
+            if(tabs.getSelectedComponent() == statsPanel) statsPanel.refresh();
         });
 
         add(tabs);
