@@ -1,5 +1,6 @@
 package ui;
 
+import service.ParkingServiceImpl;
 import service.ParkingService;
 
 import javax.swing.*;
@@ -33,8 +34,7 @@ public class MainFrame extends JFrame {
     }
 
     public static void main(String[] args) {
-        // 12/04 통합 때 이 줄의 MockParkingService만 실제 구현체로 바꾼다
-        ParkingService service = new MockParkingService();
+        ParkingService service = new ParkingServiceImpl();
 
         SwingUtilities.invokeLater(() -> new MainFrame(service).setVisible(true));
     }
