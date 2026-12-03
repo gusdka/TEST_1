@@ -22,12 +22,14 @@ public class MainFrame extends JFrame {
         MapPanel mapPanel = new MapPanel(service);
         tabs.addTab("현황 맵", mapPanel);
 
-        tabs.addTab("정기권", new JPanel());
+        PassPanel passPanel = new PassPanel(service);
+        tabs.addTab("정기권", passPanel);
         tabs.addTab("기록 조회", new JPanel());
         tabs.addTab("통계", new JPanel());
 
         tabs.addChangeListener(e -> {
             if(tabs.getSelectedComponent() == mapPanel) mapPanel.refresh();
+            if(tabs.getSelectedComponent() == passPanel) passPanel.refresh();
         });
 
         add(tabs);
