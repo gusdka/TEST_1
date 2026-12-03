@@ -27,7 +27,7 @@ public class PassPanel extends JPanel {
 
     // 등록 입력
     private final JTextField plateField = new JTextField(10);
-    private final JTextField startField = new JTextField(LocalDate.now().toString(), 9);
+    private final DateField startField = new DateField(LocalDate.now().toString());
     private final JSpinner monthSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 12, 1));
     private final JButton registerButton = new JButton("등록");
 
