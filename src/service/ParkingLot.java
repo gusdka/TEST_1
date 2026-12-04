@@ -41,6 +41,19 @@ public class ParkingLot {
         return null;
     }
 
+    public boolean occupyAt(String code, Vehicle v)
+    {
+        for(ParkingSpot s : spots)
+        {
+            if(s.getCode().equals(code) && s.isEmpty())
+            {
+                s.occupy(v);
+                return true;
+            }
+        }
+        return false;
+    }
+
     // 차량번호로 찾아서 칸을 비운다. 없으며 null
     public ParkingSpot release(String plate)
     {

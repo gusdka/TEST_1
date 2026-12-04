@@ -1,5 +1,6 @@
 package service;
 
+import java.io.IOException;
 import dto.*;
 import exception.DuplicateVehicleException;
 import exception.InvalidInputException;
@@ -37,15 +38,29 @@ public class ParkingServiceImpl implements ParkingService
     private final Map<String, Pass> passes = new HashMap<>();     // 정기권 (차량번호 -> 정기권)
     private int nextRecordId = 1;
 
+    private final CsvStore store;    // null이면 저장 안 함 (테스트용)
+
+    // 실제 프로그램: data 폴더에 저장하고, 시작할 때 불러온다
     public ParkingServiceImpl()
     {
-        this(Clock.systemDefaultZone());
+        this(Clock.systemDefaultZone(), new CsvStore("data"));
     }
 
+    // 테스트용: 파일 저장 없이 메모리만 사용
     public ParkingServiceImpl(Clock clock)
     {
-        this.clock = clock;
+        this(clock, null);
     }
+
+    public ParkingServiceImpl(Clock clock, CsvStore store)
+    {
+        this.clock = clock;
+        this.store = store;
+        load();
+    }
+
+
+
 
     // ==================== 입출차 ===========================================
 
@@ -90,6 +105,7 @@ public class ParkingServiceImpl implements ParkingService
 
         // 5. 일차 기록 저장
         records.add(new ParkingRecord(nextRecordId++, plate, vehicle.getType(), spot.getCode(),now));
+        save();
 
         return new EntryResult(plate, spot.getCode(), spot.getType(), fallback,now);
     }
@@ -117,6 +133,7 @@ public class ParkingServiceImpl implements ParkingService
                 break;
             }
         }
+        save();
 
         // 5. 영수증
         return new Receipt(p, spot.getCode(), vehicle.getEntryTime(), out,fee.minutes()
@@ -191,6 +208,7 @@ public class ParkingServiceImpl implements ParkingService
         // 예: 12/1부터 1개월 -> 12/31까지
         Pass pass = new Pass(p, start, start.plusMonths(months).minusDays(1));
         passes.put(p, pass);
+        save();
         return pass;
     }
 
@@ -205,6 +223,7 @@ public class ParkingServiceImpl implements ParkingService
             throw new PassException("등록된 정기권이 없습니다: "+ p);
         }
         pass.extend(months);
+        save();
         return pass;
     }
 
@@ -415,6 +434,76 @@ public class ParkingServiceImpl implements ParkingService
         }
         LocalDate day = r.getOutTime().toLocalDate();
         return !day.isBefore(from) && !day.isAfter(to);
+    }
+
+    // ===================== CSV 저장·복원 =====================
+
+    // 지금 상태를 파일에 저장 (실패해도 프로그램은 계속 동작)
+    private void save()
+    {
+        if (store == null)
+        {
+            return;
+        }
+        try
+        {
+            store.saveRecords(records, lot);
+            store.savePasses(passes.values());
+        }
+        catch (IOException e)
+        {
+            System.err.println("저장 실패: " + e.getMessage());
+        }
+    }
+
+    // 프로그램 시작 때 파일에서 기록·정기권을 읽고, 주차 중인 차는 원래 칸에 다시 세운다
+    private void load()
+    {
+        if (store == null)
+        {
+            return;
+        }
+        try
+        {
+            // 1. 정기권: plate,start,end
+            for (String[] c : store.loadPassRows())
+            {
+                passes.put(c[0], new Pass(c[0], LocalDate.parse(c[1]), LocalDate.parse(c[2])));
+            }
+
+            // 2. 기록: id,plate,type,spotCode,inTime,outTime,fee,diesel,loadKg,member,driverName,phone
+            for (String[] c : store.loadRecordRows())
+            {
+                int id = Integer.parseInt(c[0]);
+                String plate = c[1];
+                VehicleType type = VehicleType.valueOf(c[2]);
+                String spotCode = c[3];
+                LocalDateTime inTime = LocalDateTime.parse(c[4]);
+
+                ParkingRecord r = new ParkingRecord(id, plate, type, spotCode, inTime);
+                if (!c[5].isEmpty())
+                {
+                    r.checkOut(LocalDateTime.parse(c[5]), Integer.parseInt(c[6]));   // 이미 나간 차
+                }
+                else
+                {
+                    // 아직 주차 중인 차: 차량 객체를 다시 만들어 원래 칸에 세운다
+                    EntryRequest req = new EntryRequest(plate, type, Boolean.parseBoolean(c[7]),
+                            0, Integer.parseInt(c[8]), c[10], c[11], Boolean.parseBoolean(c[9]));
+                    Vehicle v = createVehicle(req);
+                    v.setPlate(plate);
+                    v.setEntryTime(inTime);
+                    v.setDriver(new Driver(req.driverName(), req.phone(), req.member()));
+                    lot.occupyAt(spotCode, v);
+                }
+                records.add(r);
+                nextRecordId = Math.max(nextRecordId, id + 1);
+            }
+        }
+        catch (IOException | RuntimeException e)
+        {
+            System.err.println("불러오기 실패: " + e.getMessage());
+        }
     }
 
 }
