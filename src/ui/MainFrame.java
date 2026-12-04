@@ -1,5 +1,6 @@
 package ui;
 
+import service.ParkingServiceImpl;
 import service.ParkingService;
 
 import javax.swing.*;
@@ -21,20 +22,27 @@ public class MainFrame extends JFrame {
         MapPanel mapPanel = new MapPanel(service);
         tabs.addTab("현황 맵", mapPanel);
 
-        tabs.addTab("정기권", new JPanel());
-        tabs.addTab("기록 조회", new JPanel());
-        tabs.addTab("통계", new JPanel());
+        PassPanel passPanel = new PassPanel(service);
+        tabs.addTab("정기권", passPanel);
+
+        RecordPanel recordPanel = new RecordPanel(service);
+        tabs.addTab("기록 조회", recordPanel);
+
+        StatsPanel statsPanel = new StatsPanel(service);
+        tabs.addTab("통계", statsPanel);
 
         tabs.addChangeListener(e -> {
             if(tabs.getSelectedComponent() == mapPanel) mapPanel.refresh();
+            if(tabs.getSelectedComponent() == passPanel) passPanel.refresh();
+            if(tabs.getSelectedComponent() == recordPanel) recordPanel.refresh();
+            if(tabs.getSelectedComponent() == statsPanel) statsPanel.refresh();
         });
 
         add(tabs);
     }
 
     public static void main(String[] args) {
-        // 12/04 통합 때 이 줄의 MockParkingService만 실제 구현체로 바꾼다
-        ParkingService service = new MockParkingService();
+        ParkingService service = new ParkingServiceImpl();
 
         SwingUtilities.invokeLater(() -> new MainFrame(service).setVisible(true));
     }
